@@ -1,0 +1,162 @@
+<!DOCTYPE html>   
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Application Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+
+    <header class="app-header">
+      <div class="app-title">
+        <span class="app-logo" aria-hidden="true">📋</span>
+        <div>
+          <h1>Job Application Tracker</h1>
+          <p class="app-subtitle">Theo dõi hành trình ứng tuyển của bạn</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" id="add-btn">+ Thêm mới</button>
+    </header>
+
+    <section class="stats" aria-label="Thống kê tổng quan">
+      <div class="stat-card">
+        <span class="stat-label">Tổng số</span>
+        <span class="stat-value" id="stat-total">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label"><i class="dot dot-applied"></i>Đã nộp</span>
+        <span class="stat-value" id="stat-applied">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label"><i class="dot dot-interviewing"></i>Phỏng vấn</span>
+        <span class="stat-value" id="stat-interviewing">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label"><i class="dot dot-offer"></i>Offer</span>
+        <span class="stat-value" id="stat-offer">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label"><i class="dot dot-rejected"></i>Từ chối</span>
+        <span class="stat-value" id="stat-rejected">0</span>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Tìm kiếm và bộ lọc">
+      <input
+        type="search"
+        id="search-input"
+        class="input search-input"
+        placeholder="Tìm theo công ty, vị trí, địa điểm..."
+        autocomplete="off"
+      />
+      <select id="status-filter" class="input select" aria-label="Lọc theo trạng thái">
+        <option value="all">Tất cả trạng thái</option>
+        <option value="Applied">Đã nộp</option>
+        <option value="Interviewing">Phỏng vấn</option>
+        <option value="Offer">Offer</option>
+        <option value="Rejected">Từ chối</option>
+      </select>
+      <select id="sort-select" class="input select" aria-label="Sắp xếp">
+        <option value="date-desc">Ngày nộp: mới nhất</option>
+        <option value="date-asc">Ngày nộp: cũ nhất</option>
+        <option value="company-asc">Công ty: A → Z</option>
+      </select>
+    </section>
+
+    <section class="list-card">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Công ty</th>
+              <th>Vị trí</th>
+              <th>Địa điểm</th>
+              <th>Ngày nộp</th>
+              <th>Trạng thái</th>
+              <th class="col-actions">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-icon" aria-hidden="true">🗂️</div>
+        <h2 id="empty-title">Chưa có đơn ứng tuyển nào</h2>
+        <p id="empty-text">Bấm "Thêm mới" để ghi lại đơn ứng tuyển đầu tiên của bạn.</p>
+      </div>
+
+      <div class="list-footer" id="list-footer"></div>
+    </section>
+  </div>
+
+  <div class="modal-overlay" id="job-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title">Thêm đơn ứng tuyển</h2>
+        <button type="button" class="icon-btn" id="modal-close" aria-label="Đóng">×</button>
+      </div>
+
+      <form id="job-form" novalidate>
+        <div class="form-group">
+          <label for="company">Công ty <span class="req">*</span></label>
+          <input type="text" id="company" class="input" maxlength="100" placeholder="VD: FPT Software" />
+          <span class="error-text" data-error-for="company"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="title">Vị trí ứng tuyển <span class="req">*</span></label>
+          <input type="text" id="title" class="input" maxlength="100" placeholder="VD: Frontend Developer" />
+          <span class="error-text" data-error-for="title"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="location">Địa điểm <span class="req">*</span></label>
+          <input type="text" id="location" class="input" maxlength="100" placeholder="VD: TP. Hồ Chí Minh" />
+          <span class="error-text" data-error-for="location"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="appliedDate">Ngày nộp <span class="req">*</span></label>
+            <input type="date" id="appliedDate" class="input" />
+            <span class="error-text" data-error-for="appliedDate"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="status">Trạng thái <span class="req">*</span></label>
+            <select id="status" class="input select">
+              <option value="Applied">Đã nộp</option>
+              <option value="Interviewing">Phỏng vấn</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Từ chối</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn" id="cancel-btn">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="save-btn">Lưu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="confirm-modal" hidden>
+    <div class="modal modal-small" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-header">
+        <h2 id="confirm-title">Xóa đơn ứng tuyển?</h2>
+      </div>
+      <p class="confirm-text" id="confirm-text"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="confirm-cancel">Hủy</button>
+        <button type="button" class="btn btn-danger" id="confirm-delete">Xóa</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
